@@ -17,10 +17,40 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 var map = L.map('map').setView([{{CENTER_LAT}}, {{CENTER_LON}}], {{ZOOM}});
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  maxZoom: 19,
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-}).addTo(map);
+// 底图切换器：右上角图层控件；URL hash 可预选底图，如 #basemap=arcgis-topo
+var baseMaps = {
+  'OSM 标准': L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  }),
+  'ArcGIS 街道': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 19,
+    attribution: 'Esri, HERE, Garmin, FAO, NOAA, USGS, &copy; OpenStreetMap contributors'
+  }),
+  'ArcGIS 地形': L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
+    maxZoom: 19,
+    attribution: 'Esri, HERE, Garmin, USGS, FAO, NPS, NRCAN, GeoBase, IGN, Kadaster NL, Ordnance Survey, Esri Japan, METI, Esri China (Hong Kong), and the GIS User Community'
+  }),
+  '深色': L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+    maxZoom: 20,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
+  })
+};
+var baseKeys = {'osm': 'OSM 标准', 'arcgis-streets': 'ArcGIS 街道', 'arcgis-topo': 'ArcGIS 地形', 'dark': '深色'};
+// Mapy 户外：{{MAPY_KEY}} 由生成地图时从 tx 上 ~/.config/mapy/api_key 读取填入；
+// 占位符未替换时图层自动隐藏，key 绝不写进模板。
+var mapyKey = '{{MAPY_KEY}}';
+if (mapyKey && mapyKey.indexOf('{{') !== 0) {
+  baseMaps['Mapy 户外'] = L.tileLayer('https://api.mapy.com/v1/maptiles/outdoor/256/{z}/{x}/{y}?apikey=' + mapyKey, {
+    maxZoom: 19,
+    attribution: '&copy; Seznam.cz, a.s. &copy; OpenStreetMap contributors'
+  });
+  baseKeys['mapy-outdoor'] = 'Mapy 户外';
+}
+var hash = (location.hash || '').replace('#basemap=', '');
+var defaultBase = baseMaps[baseKeys[hash]] || baseMaps['OSM 标准'];
+defaultBase.addTo(map);
+L.control.layers(baseMaps).addTo(map);
 // 标记：[纬度, 经度, 标题, 说明]
 var stops = {{STOPS_JSON}};
 // 路线 GeoJSON（可为空）

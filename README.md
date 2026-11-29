@@ -17,7 +17,7 @@
 | 地理编码 | Nominatim（`nominatim.openstreetmap.org`） |
 | 真实道路路线 | OSRM（`router.project-osrm.org`，支持 driving / foot / bike） |
 | POI 查询 | Overpass API |
-| 底图 | OpenStreetMap 标准瓦片，带 `© OpenStreetMap contributors` 署名 |
+| 底图 | 模板自带切换器：OSM 标准、ArcGIS 街道、ArcGIS 地形、深色（CARTO）、Mapy 户外（需自备 API key，见 SKILL.md），右上角图层控件切换，URL hash 可预选（如 `#basemap=arcgis-topo`），各底图署名见 `map-template.html` |
 
 ## 安装（Hermes）
 
@@ -45,7 +45,7 @@ leaflet-maps-skill/
 
 ## 已验证的例子
 
-昆明一日：翠湖 → 云南省博物馆新馆 → 海埂大坝，三处标记、OSRM 真实道路路线（28.2 km），无头 Chrome 截图验证渲染正常。
+昆明一日：翠湖 → 云南省博物馆新馆 → 海埂大坝，三处标记、OSRM 真实道路路线（28.2 km），无头 Chrome 截图验证渲染正常；底图切换器已验证（OSM 与 ArcGIS 地形两张截图）；Mapy 户外底图已验证（2026-11-29，同一路线截图，key 由本地文件读取填入，不进仓库）。
 
 ## 注意事项
 

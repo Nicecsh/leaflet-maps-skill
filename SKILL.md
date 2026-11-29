@@ -1,8 +1,8 @@
 ---
 name: leaflet-maps
-description: 用 Leaflet 生成可交互行程地图：OSM 底图、Nominatim 地理编码、OSRM 真实路线、Overpass 查 POI，输出独立 HTML。
+description: 用 Leaflet 生成可交互行程地图：底图可切换（OSM/ArcGIS 街道/ArcGIS 地形/深色/Mapy 户外）、Nominatim 地理编码、OSRM 真实路线、Overpass 查 POI，输出独立 HTML。
 license: MIT
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Leaflet 行程地图
@@ -19,7 +19,21 @@ version: 1.0.0
 1. **地理编码**：Nominatim `https://nominatim.openstreetmap.org/search?q=<地名>&format=json&limit=1`，请求头带 `User-Agent: HermesAgent/1.0`。返回的 lat/lon 即坐标。查不到就换写法（加区县/路名），不要猜坐标。
 2. **真实道路路线**：OSRM `https://router.project-osrm.org/route/v1/driving/<lon>,<lat>;<lon>,<lat>?overview=full&geometries=geojson`，返回 GeoJSON 画 polyline。步行用 `foot`，骑行用 `bike`。
 3. **POI**：Overpass API `https://overpass-api.de/api/interpreter`，按名或按类查。
-4. **底图**：OSM 标准瓦片 `https://tile.openstreetmap.org/{z}/{x}/{y}.png`，必须带 attribution `© OpenStreetMap contributors`。
+4. **底图**：模板自带切换器（右上角图层控件），默认 OSM 标准瓦片 `https://tile.openstreetmap.org/{z}/{x}/{y}.png`。另有 ArcGIS 街道、ArcGIS 地形、深色（CARTO）、Mapy 户外四种可选，见下节“底图切换器”。所有底图都必须保留各自的 attribution。
+
+## 底图切换器
+
+模板右上角有图层控件，用户点一下就能换底图；URL hash 可预选，如 `map.html#basemap=arcgis-topo`。
+
+- **OSM 标准**（默认）：通用，加载稳，国内细节一般。
+- **ArcGIS 街道**：`World_Street_Map` 瓦片，无 key 可用，样式比 OSM 精致，城市行程首选。
+- **ArcGIS 地形**：`World_Topo_Map` 瓦片，无 key 可用，带等高线与地形晕渲，适合山地、徒步。
+- **深色**：CARTO `dark_all`，夜间、截图好看。
+- **Mapy 户外**：需 Mapy.com API key，mapset=outdoor，等高线、步道、骑行道俱全。瓦片地址：`https://api.mapy.com/v1/maptiles/outdoor/256/{z}/{x}/{y}?apikey=KEY`。当前 Hermes 优先用本机 `~/.config/mapy/api_key`（0600；不要打印内容）；Muse 的 `custom.mapy` 是独立连接器，不推断 Hermes 能访问它。需要录入时，Discord 普通消息和澄清表单都不是秘密输入；本机已具备 `~/.hermes/scripts/mapy-key-card.py`，只可经 Tailscale Serve 前台、同账号、限时单次使用，不开 Funnel。展示给用户前验证精确链接及失效条件；提交后只查文件权限和用 Mapy `X-MAPY-API-KEY` 请求头验证户外瓦片，不回显内容。如果把密钥嵌入 HTML，任何获得该文件的人都能读取它；禁止公开分享含密钥的文件，不要仅因预览链接私有就认为文件不含秘密。模板用 `{{MAPY_KEY}}` 占位，生成时读本机 `~/.config/mapy/api_key` 去掉首尾空白后替换；文件不存在就保留占位符，图层自动隐藏。
+
+选底图只看用途：城市行程用 ArcGIS 街道，山地徒步用 ArcGIS 地形或 Mapy 户外，夜间/截图用深色，默认 OSM 兜底。
+
+不走 Tailscale 时，按用户要求选 [在线 HTTPS 卡片](references/mapy-online-card.md) 或 [离线密文卡片](references/mapy-offline-card.md)。在线链接仅私信给当前请求者；Discord 不接收原始密钥。
 
 ## 生成步骤
 
